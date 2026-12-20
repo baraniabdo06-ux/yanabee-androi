@@ -1,4 +1,5 @@
 [app]
+android.skip_update = True
 title = الينابيع النقية
 package.name = yanabee
 package.domain = ly.barani
