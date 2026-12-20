@@ -33,9 +33,10 @@ jobs:
             autoconf automake libtool pkg-config \
             zlib1g-dev libffi-dev libssl-dev \
             libsqlite3-dev cmake
-      - name: Install Android SDK
+       - name: Install Android SDK
         uses: android-actions/setup-android@v3
-
+        with:
+          packages: 'platform-tools'
       - name: Install Android packages
         run: |
           sdkmanager "platform-tools"
