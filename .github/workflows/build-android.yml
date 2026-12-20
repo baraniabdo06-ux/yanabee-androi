@@ -1,3 +1,4 @@
+```yaml
 name: Build Yanabee Android APK
 
 on:
@@ -33,16 +34,19 @@ jobs:
             autoconf automake libtool pkg-config \
             zlib1g-dev libffi-dev libssl-dev \
             libsqlite3-dev cmake
-       - name: Install Android SDK
+
+      - name: Install Android SDK
         uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools'
+
       - name: Install Android packages
         run: |
           sdkmanager "platform-tools"
           sdkmanager "platforms;android-35"
           sdkmanager "build-tools;35.0.0"
           yes | sdkmanager --licenses
+
       - name: Link Android SDK to Buildozer
         run: |
           mkdir -p "$HOME/.buildozer/android/platform"
@@ -63,3 +67,4 @@ jobs:
           name: yanabee-android-apk
           path: bin/*.apk
           if-no-files-found: error
+```
