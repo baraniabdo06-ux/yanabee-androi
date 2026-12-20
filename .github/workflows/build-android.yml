@@ -68,6 +68,9 @@ jobs:
           mkdir -p "$HOME/.buildozer/android/platform"
           ln -sfn "$ANDROID_HOME" "$HOME/.buildozer/android/platform/android-sdk"
 
+          mkdir -p "$ANDROID_HOME/tools/bin"
+          ln -sfn "$SDKMANAGER" "$ANDROID_HOME/tools/bin/sdkmanager"
+
           sed -i 's/^android.skip_update *= *.*/android.skip_update = False/' buildozer.spec
           sed -i 's/^android.ndk *= *.*/android.ndk = 28c/' buildozer.spec
 
