@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.buildozer/
+bin/
+build.log
+build-error.log
+*.log
+*.apk
+*.aab
+*.keystore
+local.properties
+
+# قواعد البيانات الخاصة والنسخ الاحتياطية
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-journal
+*.db-journal
