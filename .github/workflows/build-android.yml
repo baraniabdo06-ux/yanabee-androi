@@ -33,15 +33,13 @@ jobs:
             autoconf automake libtool pkg-config \
             zlib1g-dev libffi-dev libssl-dev \
             libsqlite3-dev cmake
-
       - name: Install Android SDK
         uses: android-actions/setup-android@v3
-
-      - name: Install Android packages
-        run: |
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-          yes | sdkmanager --licenses
-
+        with:
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
       - name: Link Android SDK to Buildozer
         run: |
           mkdir -p "$HOME/.buildozer/android/platform"
