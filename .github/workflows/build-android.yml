@@ -1,3 +1,4 @@
+```yaml
 name: Build Yanabee Android APK
 
 on:
@@ -6,6 +7,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   build:
     name: Build Android APK
@@ -13,7 +17,7 @@ jobs:
 
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Java
         uses: actions/setup-java@v5
@@ -22,7 +26,7 @@ jobs:
           java-version: "17"
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 
@@ -37,42 +41,47 @@ jobs:
             libsqlite3-dev cmake \
             libncurses5-dev libncursesw5-dev
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK packages
+      - name: Locate Android SDK
+        shell: bash
         run: |
-          sdkmanager "platform-tools"
-          sdkmanager "platforms;android-35"
-          sdkmanager "build-tools;35.0.0"
-          yes | sdkmanager --licenses
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
 
-      - name: Configure Android SDK
-        run: |
-          mkdir -p "$HOME/.buildozer/android/platform"
-
-          rm -rf "$HOME/.buildozer/android/platform/android-sdk"
-
-          ln -s "$ANDROID_HOME" \
-            "$HOME/.buildozer/android/platform/android-sdk"
-
-          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" \
-            -type f -name sdkmanager | head -n 1)"
-
-          if [ -z "$SDKMANAGER" ]; then
-            echo "ERROR: sdkmanager was not found"
+          if [ ! -d "$SDK" ]; then
+            echo "ERROR: Android SDK directory not found: $SDK"
             exit 1
           fi
 
-          mkdir -p "$ANDROID_HOME/tools/bin"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
 
-          ln -sf "$SDKMANAGER" \
-            "$ANDROID_HOME/tools/bin/sdkmanager"
+          SDKMANAGER="$(find "$SDK/cmdline-tools" -type f -name sdkmanager 2>/dev/null | head -n 1)"
 
-          "$SDKMANAGER" --version
+          if [ -z "$SDKMANAGER" ]; then
+            echo "ERROR: sdkmanager not found"
+            exit 1
+          fi
 
-      - name: Prepare Buildozer configuration
+          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+          echo "Android SDK: $SDK"
+          echo "SDK Manager: $SDKMANAGER"
+
+      - name: Install Android SDK packages
+        shell: bash
         run: |
+          yes | "$SDKMANAGER" --licenses || true
+
+          "$SDKMANAGER" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+      - name: Configure Buildozer Android SDK
+        run: |
+          mkdir -p "$HOME/.buildozer/android/platform"
+
+          ln -sfn "$ANDROID_HOME" \
+            "$HOME/.buildozer/android/platform/android-sdk"
+
           sed -i \
             's/^android.skip_update *= *.*/android.skip_update = False/' \
             buildozer.spec
@@ -88,7 +97,7 @@ jobs:
           python -m pip install --upgrade pip setuptools wheel
           python -m pip install "Cython==0.29.36" "buildozer==1.5.0"
 
-      - name: Build APK
+      - name: Build Android APK
         run: |
           buildozer android debug
 
@@ -98,3 +107,4 @@ jobs:
           name: yanabee-android-apk
           path: bin/*.apk
           if-no-files-found: error
+```
